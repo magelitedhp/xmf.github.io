@@ -1,110 +1,91 @@
 <template>
-  <main class="reader-main">
-    <section class="reader-hero">
-      <div>
-        <p class="reader-kicker">YUMO READER / PRIVATE LIBRARY</p>
-        <h1>搜书，也读书<span>.</span></h1>
-        <p>翻开默认书籍，导入 MD、TXT、EPUB，或连接自己的书源。把散落的章节整理成一座安静书架。</p>
+  <main class="reader-main reader-library">
+    <header class="reader-app-header">
+      <div class="reader-masthead"><h1>{{ pageTitle }}</h1><span class="archive-code">{{ pageCode }}</span></div>
+      <div class="reader-header-actions">
+        <button v-if="view === 'shelf'" class="reader-icon-button" aria-label="搜索书架" :aria-expanded="shelfSearchOpen" @click="shelfSearchOpen = !shelfSearchOpen"><ReaderIcon name="search" /></button>
+        <button class="reader-icon-button" aria-label="导入书籍" :disabled="loadingShelf" @click="importOpen = true"><ReaderIcon name="plus" /></button>
+        <RouterLink class="reader-icon-button" to="/" aria-label="返回网站首页"><ReaderIcon name="home" /></RouterLink>
       </div>
-      <div class="reader-hero-mark" aria-hidden="true"><i></i><b>阅</b></div>
+    </header>
+    <input ref="fileInput" class="sr-only" type="file" accept=".md,.markdown,.txt,.text,.epub,text/markdown,text/plain,application/epub+zip" multiple @change="importFiles">
+    <div v-if="notice" class="reader-notice" :class="{ error: noticeError }" role="status"><span>{{ notice }}</span><button class="reader-icon-button bare" aria-label="关闭提示" @click="notice = ''"><ReaderIcon name="close" /></button></div>
+
+    <section v-if="view === 'shelf'" class="reader-panel reader-shelf">
+      <div v-if="shelfSearchOpen" class="reader-search-field reader-shelf-search"><ReaderIcon name="search" /><input v-model="shelfKeyword" aria-label="搜索书架中的书名或作者" placeholder="搜索书名、作者"><button v-if="shelfKeyword" class="reader-icon-button bare" aria-label="清空搜索" @click="shelfKeyword = ''"><ReaderIcon name="close" /></button></div>
+      <template v-if="layout === 'shelf'">
+        <ArchiveSection title="立体书架" />
+        <div class="reader-collection-toolbar">
+          <button class="reader-category reader-glass-button" @click="optionsOpen = true"><ReaderIcon name="folder" /><span>{{ categories[category] }}</span><ReaderIcon name="down" /></button>
+          <span>{{ visibleBooks.length }} 本</span><button class="reader-icon-button" aria-label="筛选立体书架" @click="optionsOpen = true"><ReaderIcon name="filter" /></button><button class="reader-icon-button" aria-label="书架视图设置" @click="optionsOpen = true"><ReaderIcon name="grid" /></button>
+        </div>
+        <ArchiveShelf v-if="visibleBooks.length" :books="visibleBooks.slice(0, 10)" />
+      </template>
+      <div v-if="loadingShelf" class="reader-loading" role="status">正在整理书架…</div>
+      <ArchiveSection :title="layout === 'grid' ? '图书宫格' : '图书列表'" />
+      <div class="reader-collection-toolbar">
+        <button class="reader-category reader-glass-button" @click="optionsOpen = true"><ReaderIcon name="folder" /><span>{{ categories[category] }}</span><ReaderIcon name="down" /></button>
+        <span>{{ visibleBooks.length }} 本</span><button class="reader-icon-button" aria-label="筛选图书列表" @click="optionsOpen = true"><ReaderIcon name="filter" /></button><button class="reader-icon-button" aria-label="切换列表或宫格" @click="layout = layout === 'grid' ? 'shelf' : 'grid'"><ReaderIcon :name="layout === 'grid' ? 'list' : 'grid'" /></button>
+      </div>
+      <div v-if="visibleBooks.length" class="reader-book-collection" :class="{ 'is-grid': layout === 'grid' }">
+        <article v-for="(book, index) in visibleBooks" :key="book.id" class="reader-book-row">
+          <RouterLink class="reader-book-open" :to="'/read/book/' + book.id">
+            <ReaderCover :book="book" :width="layout === 'grid' ? 160 : 56" />
+            <div class="reader-book-copy"><span class="archive-code">BK-{{ String(index + 1).padStart(5, '0') }} / {{ book.format.toUpperCase() }}</span><h3>{{ book.title }}</h3><p>{{ book.author }}</p></div>
+          </RouterLink>
+          <div class="reader-book-trailing"><button class="reader-icon-button" :aria-label="book.title + '书架操作'" @click="openBookMenu(book)"><ReaderIcon name="more" /></button><span>{{ readingLabel(book) }}</span></div>
+        </article>
+      </div>
+      <div v-else-if="!loadingShelf" class="reader-empty"><ReaderIcon name="book" /><b>{{ books.length ? '暂无符合条件的书籍' : '书架还是空的' }}</b><p>{{ books.length ? '调整分类或搜索条件，再找找看。' : '导入一本 MD、TXT 或 EPUB，开始阅读。' }}</p><button class="reader-glass-button" @click="books.length ? (shelfKeyword = '', category = 'all', readingFilter = 'all') : (importOpen = true)">{{ books.length ? '显示全部书籍' : '导入书籍' }}</button></div>
     </section>
 
-    <section class="reader-desk">
-      <header class="reader-desk-head">
-        <nav aria-label="阅读模块导航">
-          <button :class="{ active: view === 'shelf' }" @click="view = 'shelf'">我的书架 <small>{{ books.length }}</small></button>
-          <button :class="{ active: view === 'search' }" @click="view = 'search'">在线搜书</button>
-          <button :class="{ active: view === 'sources' }" @click="view = 'sources'">书源管理 <small>{{ enabledSourceCount }}</small></button>
-        </nav>
-        <div class="reader-head-actions">
-          <label class="reader-encoding">TXT 编码
-            <select v-model="txtEncoding" aria-label="TXT 文件编码"><option value="auto">自动识别</option><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option><option value="big5">Big5</option></select>
-          </label>
-          <button class="reader-primary" :disabled="loadingShelf" @click="fileInput?.click()">＋ 导入书籍</button>
-          <input ref="fileInput" class="sr-only" type="file" accept=".md,.markdown,.txt,.text,.epub,text/markdown,text/plain,application/epub+zip" multiple @change="importFiles">
-        </div>
-      </header>
-
-      <div v-if="notice" class="reader-notice" :class="{ error: noticeError }" role="status">{{ notice }}</div>
-
-      <section v-if="view === 'shelf'" class="reader-panel reader-shelf">
-        <div class="reader-section-title"><div><span>01 / LIBRARY</span><h2>最近阅读</h2></div><p>默认书籍自动加入，阅读进度保存在当前浏览器。</p></div>
-        <div v-if="loadingShelf" class="reader-loading" role="status">正在整理默认书籍…</div>
-        <div v-if="books.length" class="reader-book-grid">
-          <article v-for="(book, index) in books" :key="book.id" class="reader-book-card">
-            <RouterLink class="reader-cover" :to="`/read/book/${book.id}`" :style="coverStyle(book, index)">
-              <img v-if="book.cover" :src="book.cover" alt="">
-              <span v-else>{{ coverText(book.title) }}</span>
-              <small>{{ formatLabel(book.format) }}</small>
-            </RouterLink>
-            <div class="reader-book-copy">
-              <RouterLink :to="`/read/book/${book.id}`"><h3>{{ book.title }}</h3></RouterLink>
-              <p>{{ book.author }}</p>
-              <div class="reader-progress"><i :style="{ width: `${bookProgress(book)}%` }"></i></div>
-              <footer><span>{{ book.chapters.length }} 章</span><RouterLink :to="`/read/book/${book.id}/chapter/${book.currentChapter}`">继续阅读 ↗</RouterLink></footer>
-            </div>
-          </article>
-        </div>
-        <div v-else-if="!loadingShelf" class="reader-empty"><b>书架还是空的</b><p>导入一本 MD、TXT 或 EPUB，开始你的第一段阅读。</p><button class="reader-primary" @click="fileInput?.click()">选择本地书籍</button></div>
-      </section>
-
-      <section v-else-if="view === 'search'" class="reader-panel reader-search-panel">
-        <div class="reader-section-title"><div><span>02 / DISCOVER</span><h2>在线搜书</h2></div><p>{{ enabledSourceCount ? `将从 ${enabledSourceCount} 个启用书源中搜索` : '请先添加并启用书源' }}</p></div>
-        <form class="reader-search-box" @submit.prevent="searchBooks">
-          <input v-model.trim="keyword" aria-label="书名或作者" placeholder="输入书名或作者，例如：三体">
-          <button class="reader-primary" :disabled="searching || !keyword">{{ searching ? '正在搜索…' : '搜索全部书源' }}</button>
-        </form>
-        <div v-if="sourceReports.length" class="reader-source-report"><span v-for="report in sourceReports" :key="report">{{ report }}</span></div>
-        <div v-if="results.length" class="reader-result-list">
-          <article v-for="result in results" :key="result.id" class="reader-result-card">
-            <div class="reader-result-index">{{ String(results.indexOf(result) + 1).padStart(2, '0') }}</div>
-            <div><h3>{{ result.title }}</h3><p>{{ result.author || '未知作者' }} · {{ result.category || result.status || '网络小说' }}</p><small>{{ result.latestChapter || '等待读取目录' }} <template v-if="result.updatedAt">/ {{ result.updatedAt }}</template></small></div>
-            <span class="reader-source-chip">{{ result.sourceName }}</span>
-            <button class="reader-secondary" :disabled="addingId === result.id" @click="addOnlineBook(result)">{{ addingId === result.id ? '解析中…' : '加入书架' }}</button>
-          </article>
-        </div>
-        <div v-else-if="!searching" class="reader-empty reader-search-empty"><b>{{ enabledSourceCount ? '搜索一本想读的书' : '还没有可用书源' }}</b><p>{{ enabledSourceCount ? '结果会按书源聚合展示，加入书架时再解析章节目录。' : '书源是搜索、目录与正文的解析规则。' }}</p><button v-if="!enabledSourceCount" class="reader-secondary" @click="view = 'sources'">前往书源管理</button></div>
-      </section>
-
-      <section v-else class="reader-panel reader-source-panel">
-        <div class="reader-section-title"><div><span>03 / SOURCES</span><h2>书源管理</h2></div><p>兼容 so-novel 的主要 CSS 选择器字段；XPath 可用，JS 规则不执行。</p></div>
-        <div class="reader-source-bundle">
-          <div>
-            <span>BUILT-IN / 内置书源集</span>
-            <h3>so-novel 默认书源</h3>
-            <p>已随项目内置 {{ bundledSourceCount }} 个规则，无需联网读取 GitHub。规则来自 <a href="https://github.com/freeok/so-novel/blob/main/bundle/rules/main.json" target="_blank" rel="noreferrer">freeok/so-novel</a>，站点改版或跨域限制可能导致个别规则失效。</p>
-          </div>
-          <button class="reader-primary" type="button" @click="importBundledSources">一键导入 {{ bundledSourceCount }} 个书源</button>
-        </div>
-        <div class="reader-source-layout">
-          <div class="reader-source-list">
-            <article v-for="source in sources" :key="source.id" class="reader-source-item">
-              <button class="reader-switch" :class="{ on: source.enabled }" :aria-label="`${source.enabled ? '停用' : '启用'} ${source.name}`" @click="toggleSource(source.id)"><i></i></button>
-              <div><h3>{{ source.name }}</h3><p>{{ source.url }}</p><small>{{ source.comment || (source.corsProxy ? '已配置 CORS 代理' : '浏览器直连') }}</small></div>
-              <button class="reader-remove" @click="removeSource(source.id)">移除</button>
-            </article>
-            <div v-if="!sources.length" class="reader-empty"><b>尚未添加书源</b><p>可以粘贴单条规则或规则数组；支持参考仓库中的 main.json。</p></div>
-          </div>
-          <form class="reader-source-editor" @submit.prevent="importSources">
-            <label><span>REMOTE SOURCE / 远程书源集</span></label>
-            <div class="reader-source-url"><input v-model.trim="sourceUrl" aria-label="远程书源 JSON 地址" placeholder="https://.../sources.json"><button class="reader-secondary" type="button" :disabled="loadingSourceUrl || !sourceUrl" @click="importSourcesFromUrl">{{ loadingSourceUrl ? '读取中…' : '从链接导入' }}</button></div>
-            <label><span>BOOK SOURCE / JSON</span><button type="button" @click="sourceJson = sourceTemplate">载入模板</button></label>
-            <textarea v-model="sourceJson" spellcheck="false" placeholder="粘贴书源 JSON；可以是一个对象或对象数组。"></textarea>
-            <div class="reader-source-help">
-              <p><b>CORS 提示</b>：静态网站无法绕过源站跨域策略。书源可增加 <code>corsProxy</code>，支持前缀或含 <code v-pre>{{url}}</code> 的模板。</p>
-              <p>请仅连接你有权访问的内容来源，并尊重来源站点的使用条款和请求频率。</p>
-            </div>
-            <button class="reader-primary" :disabled="!sourceJson.trim()">导入书源</button>
-          </form>
-        </div>
-      </section>
+    <section v-else-if="view === 'search'" class="reader-panel reader-search-panel">
+      <form class="reader-search-box" @submit.prevent="searchBooks"><div class="reader-search-field"><ReaderIcon name="search" /><input v-model.trim="keyword" aria-label="书名或作者" placeholder="搜索书名、作者" enterkeyhint="search"></div><button class="reader-primary" :disabled="searching || !keyword">{{ searching ? '搜索中…' : '搜索' }}</button></form>
+      <ArchiveSection title="在线搜书" code="DISCOVERY / SEARCH" :subtitle="enabledSourceCount ? '从 ' + enabledSourceCount + ' 个启用书源中查找' : '添加书源，发现下一本好书'" />
+      <div v-if="sourceReports.length" class="reader-source-report"><span v-for="report in sourceReports" :key="report">{{ report }}</span></div>
+      <div v-if="results.length" class="reader-result-list"><article v-for="result in results" :key="result.id" class="reader-result-card"><div><span class="archive-code">{{ result.sourceName }}</span><h3>{{ result.title }}</h3><p>{{ result.author || '未知作者' }} · {{ result.category || result.status || '网络小说' }}</p><small>{{ result.latestChapter || '等待读取目录' }}</small></div><button class="reader-icon-button" :aria-label="'将' + result.title + '加入书架'" :disabled="addingId === result.id" @click="addOnlineBook(result)"><ReaderIcon :name="addingId === result.id ? 'more' : 'plus'" /></button></article></div>
+      <div v-else-if="!searching" class="reader-empty"><ReaderIcon name="search" /><b>{{ enabledSourceCount ? '搜索一本想读的书' : '还没有可用书源' }}</b><p>{{ enabledSourceCount ? '输入书名或作者，开始寻找故事。' : '前往书源管理，添加或导入书源。' }}</p><button v-if="!enabledSourceCount" class="reader-glass-button" @click="view = 'sources'">管理书源</button></div>
     </section>
+
+    <section v-else class="reader-panel reader-source-panel">
+      <ArchiveSection title="我的书源" code="SOURCES / COLLECTION" :subtitle="enabledSourceCount + ' 个书源已启用'" />
+      <div class="reader-source-bundle"><div><h3>so-novel 默认书源</h3><p>内置 {{ bundledSourceCount }} 个书源，导入后即可搜索。</p></div><button class="reader-glass-button" @click="importBundledSources"><ReaderIcon name="plus" />导入书源集</button></div>
+      <div class="reader-source-layout"><div class="reader-source-list">
+        <article v-for="source in sources" :key="source.id" class="reader-source-item"><button class="reader-switch" :class="{ on: source.enabled }" role="switch" :aria-checked="source.enabled" :aria-label="source.name" @click="toggleSource(source.id)"><i /></button><div><h3>{{ source.name }}</h3><p>{{ source.url }}</p></div><button class="reader-remove" @click="removeSource(source.id)">移除</button></article>
+        <div v-if="!sources.length" class="reader-empty"><ReaderIcon name="folder" /><b>尚未添加书源</b><p>导入内置书源，或在下方添加自己的规则。</p></div>
+      </div><form class="reader-source-editor" @submit.prevent="importSources">
+        <ArchiveSection title="导入书源" code="SOURCES / IMPORT" />
+        <label for="source-url">从链接导入</label><div class="reader-source-url"><input id="source-url" v-model.trim="sourceUrl" type="url" placeholder="书源 JSON 地址"><button class="reader-secondary" type="button" :disabled="loadingSourceUrl || !sourceUrl" @click="importSourcesFromUrl">{{ loadingSourceUrl ? '读取中…' : '导入' }}</button></div>
+        <div class="reader-editor-label"><label for="source-json">书源 JSON</label><button type="button" @click="sourceJson = sourceTemplate">载入模板</button></div><textarea id="source-json" v-model="sourceJson" spellcheck="false" placeholder="粘贴单条书源或规则数组"></textarea>
+        <p class="reader-source-help">部分书源受浏览器跨域限制，可在规则中配置 corsProxy。内置规则来自 <a href="https://github.com/freeok/so-novel" target="_blank" rel="noreferrer">so-novel</a>。</p><button class="reader-primary" :disabled="!sourceJson.trim()">导入规则</button>
+      </form></div>
+    </section>
+
+    <nav class="reader-bottom-dock" aria-label="阅读模块导航">
+      <button :class="{ active: view === 'search' }" :aria-current="view === 'search' ? 'page' : undefined" @click="navigate('search')"><ReaderIcon name="discover" /><span>发现</span></button>
+      <button :class="{ active: view === 'shelf' && category !== 'local' }" :aria-current="view === 'shelf' && category !== 'local' ? 'page' : undefined" @click="navigate('shelf')"><ReaderIcon name="shelf" /><span>书架</span></button>
+      <button :class="{ active: view === 'shelf' && category === 'local' }" :aria-current="view === 'shelf' && category === 'local' ? 'page' : undefined" @click="navigate('shelf', true)"><ReaderIcon name="folder" /><span>本地</span></button>
+      <button :class="{ active: view === 'sources' }" :aria-current="view === 'sources' ? 'page' : undefined" @click="navigate('sources')"><ReaderIcon name="settings" /><span>书源</span></button>
+    </nav>
+    <ReaderSheet v-model:open="importOpen" title="导入书籍"><ArchiveSection title="把故事留在手边" code="LOCAL / IMPORT" subtitle="支持 Markdown、TXT 和 EPUB，可一次导入多本。" /><label class="reader-import-encoding">TXT 编码<select v-model="txtEncoding"><option value="auto">自动识别</option><option value="utf-8">UTF-8</option><option value="gb18030">GB18030</option><option value="big5">Big5</option></select></label><button class="reader-primary reader-full-button" @click="fileInput?.click()"><ReaderIcon name="plus" />选择本地书籍</button></ReaderSheet>
+    <ReaderSheet v-model:open="optionsOpen" title="显示与筛选">
+      <fieldset class="reader-choice-group"><legend>视图</legend><div><button v-for="(label, key) in { shelf: '立体书架 + 列表', list: '仅列表', grid: '宫格' }" :key="key" :class="{ active: layout === key }" :aria-pressed="layout === key" @click="layout = key">{{ label }}</button></div></fieldset>
+      <fieldset class="reader-choice-group"><legend>分类</legend><div><button v-for="(label, key) in categories" :key="key" :class="{ active: category === key }" :aria-pressed="category === key" @click="category = String(key)">{{ label }}</button></div></fieldset>
+      <fieldset class="reader-choice-group"><legend>阅读状态</legend><div><button v-for="(label, key) in { all: '全部', unread: '未读', reading: '阅读中' }" :key="key" :class="{ active: readingFilter === key }" :aria-pressed="readingFilter === key" @click="readingFilter = key">{{ label }}</button></div></fieldset>
+      <fieldset class="reader-choice-group"><legend>排列顺序</legend><div><button v-for="(label, key) in { recentRead: '最近阅读', recentAdded: '最近加入', title: '书名' }" :key="key" :class="{ active: sort === key }" :aria-pressed="sort === key" @click="sort = key">{{ label }}</button></div></fieldset>
+    </ReaderSheet>
+    <ReaderSheet v-model:open="bookMenuOpen" :title="activeBook?.title || '书籍操作'"><template v-if="activeBook"><RouterLink class="reader-sheet-link" :to="'/read/book/' + activeBook.id + '/chapter/' + activeBook.currentChapter"><ReaderIcon name="book" />继续阅读<ReaderIcon name="next" /></RouterLink><RouterLink class="reader-sheet-link" :to="'/read/book/' + activeBook.id"><ReaderIcon name="list" />书籍详情与目录<ReaderIcon name="next" /></RouterLink></template></ReaderSheet>
   </main>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import ReaderIcon from './components/ReaderIcon.vue'
+import ReaderCover from './components/ReaderCover.vue'
+import ReaderSheet from './components/ReaderSheet.vue'
+import ArchiveSection from './components/ArchiveSection.vue'
+import ArchiveShelf from './components/ArchiveShelf.vue'
 import type { BookSource, LibraryBook, OnlineSearchResult } from './types'
 import { syncDefaultBooks } from './services/defaultBooks'
 import { parseReaderFile } from './services/importBook'
@@ -117,6 +98,26 @@ import bundledSoNovelSources from './data/soNovelSources.json'
 type View = 'shelf' | 'search' | 'sources'
 const view = ref<View>('shelf')
 const books = ref<LibraryBook[]>([])
+const importOpen = ref(false), optionsOpen = ref(false), shelfSearchOpen = ref(false)
+const shelfKeyword = ref(''), category = ref('all'), readingFilter = ref('all'), sort = ref('recentRead')
+const layout = ref<'shelf' | 'list' | 'grid'>('shelf')
+const activeBook = ref<LibraryBook>(), bookMenuOpen = ref(false)
+const pageTitle = computed(() => view.value === 'shelf' ? (category.value === 'local' ? '本地' : '书架') : view.value === 'search' ? '发现' : '书源')
+const pageCode = computed(() => view.value === 'shelf' ? (category.value === 'local' ? '03 / LOCAL ARCHIVE' : '02 / PERSONAL ARCHIVE') : view.value === 'search' ? '01 / DISCOVERY' : '04 / BOOK SOURCES')
+const visibleBooks = computed(() => {
+  const query = shelfKeyword.value.trim().toLocaleLowerCase()
+  const filtered = books.value.filter(book => {
+    const read = book.currentChapter > 0 || book.currentOffset > 0
+    return (!query || (book.title + book.author).toLocaleLowerCase().includes(query))
+      && (category.value === 'all' || (category.value === 'local' ? book.format !== 'online' : book.format === category.value))
+      && (readingFilter.value === 'all' || (readingFilter.value === 'unread' ? !read : read))
+  })
+  return filtered.sort((a, b) => sort.value === 'title' ? a.title.localeCompare(b.title, 'zh-CN') : sort.value === 'recentAdded' ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt)
+})
+const categories: Record<string, string> = { all: '全部书籍', local: '本地书籍', txt: 'TXT', epub: 'EPUB', md: 'Markdown', online: '在线书籍' }
+function openBookMenu(book: LibraryBook) { activeBook.value = book; bookMenuOpen.value = true }
+function readingLabel(book: LibraryBook) { return book.currentChapter || book.currentOffset ? (book.currentChapter + 1) + '/' + book.chapters.length : '未读' }
+function navigate(next: View, local = false) { view.value = next; if (next === 'shelf') category.value = local ? 'local' : 'all'; window.scrollTo({ top: 0 }) }
 const loadingShelf = ref(true)
 const sources = ref<BookSource[]>(loadSources())
 const fileInput = ref<HTMLInputElement>()
@@ -157,6 +158,7 @@ async function importFiles(event: Event) {
   const input = event.target as HTMLInputElement
   const files = Array.from(input.files ?? [])
   if (!files.length) return
+  importOpen.value = false
   let imported = 0
   for (const file of files) {
     try {
@@ -251,25 +253,4 @@ function removeSource(id: string) {
   saveSources(sources.value)
 }
 
-function formatLabel(format: LibraryBook['format']) { return ({ txt: 'TXT', md: 'MD', epub: 'EPUB', online: 'ONLINE', guide: 'GUIDE' })[format] }
-function bookProgress(book: LibraryBook) { return book.chapters.length ? Math.max(3, Math.round(((book.currentChapter + 1) / book.chapters.length) * 100)) : 0 }
-function coverStyle(book: LibraryBook, index: number) {
-  if (book.cover) return {}
-  const covers = ['linear-gradient(145deg,#253f37,#7b9a79)', 'linear-gradient(145deg,#263d70,#879fe8)', 'linear-gradient(145deg,#754f48,#dda98b)', 'linear-gradient(145deg,#4a3b61,#aa8fbd)']
-  return { background: covers[index % covers.length] }
-}
-function coverText(title: string) {
-  const chinese = title.match(/[\u3400-\u9fff]/g)
-  if (chinese?.length) return chinese.slice(0, 2).join('')
-  return title.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase()
-}
 </script>
-
-<style scoped>
-.reader-loading {
-  margin-bottom: 22px;
-  color: #627789;
-  font-size: 13px;
-}
-</style>
-

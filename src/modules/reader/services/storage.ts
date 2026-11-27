@@ -58,10 +58,12 @@ export function saveSources(sources: BookSource[]) {
 }
 
 export const defaultReaderSettings: ReaderSettings = {
-  fontSize: 20,
-  lineHeight: 1.95,
+  fontSize: 19,
+  lineHeight: 1.72,
   contentWidth: 760,
   theme: 'paper',
+  margin: 26,
+  paragraphGap: 12,
 }
 
 export function loadReaderSettings(): ReaderSettings {

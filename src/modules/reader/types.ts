@@ -100,6 +100,8 @@ export interface ReaderSettings {
   fontSize: number
   lineHeight: number
   contentWidth: number
-  theme: 'paper' | 'green' | 'night'
+  theme: 'paper' | 'milk' | 'parchment' | 'green' | 'night'
+  margin: number
+  paragraphGap: number
 }
 

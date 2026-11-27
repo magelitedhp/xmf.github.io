@@ -1,7 +1,7 @@
 <template>
   <div class="site-shell" :class="pageClass">
-    <SiteAtmosphere /><SiteNav /><RouterView />
-    <footer v-if="route.name !== 'effects' && route.name !== 'reader-chapter'" class="site-footer">
+    <template v-if="route.meta.module !== 'reader'"><SiteAtmosphere /><SiteNav /></template><RouterView />
+    <footer v-if="route.name !== 'effects' && route.meta.module !== 'reader'" class="site-footer">
       <div class="footer-top"><p>留一点时间，给无目的的探索。</p><RouterLink to="/">回到起点 ↗</RouterLink></div>
       <div class="footer-wordmark" aria-hidden="true">Yumo<span>✳</span></div>
       <div class="footer-bottom"><span>Yumo / A PERSONAL DIGITAL GARDEN</span><span>MADE FOR THE CURIOUS.</span><span>© {{ new Date().getFullYear() }}</span></div>
