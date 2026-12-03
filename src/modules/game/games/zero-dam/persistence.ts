@@ -1,0 +1,7 @@
+import { freshSave, parseSave, type Save } from './state'
+export class SaveStore{
+ data:Save=freshSave(); private db!:IDBDatabase;private queue:Promise<unknown>=Promise.resolve()
+ async open(){this.db=await new Promise<IDBDatabase>((resolve,reject)=>{const q=indexedDB.open('yumo.zero-dam',1);q.onupgradeneeded=()=>q.result.createObjectStore('profile');q.onerror=()=>reject(q.error);q.onsuccess=()=>resolve(q.result)});const stored=await new Promise<Save|undefined>((resolve,reject)=>{const q=this.db.transaction('profile').objectStore('profile').get('main');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});if(stored)this.data=parseSave(JSON.stringify(stored));else await this.commit(this.data);return this}
+ commit(next:Save){const snapshot=structuredClone(next);const task=this.queue.then(()=>new Promise<Save>((resolve,reject)=>{const tx=this.db.transaction('profile','readwrite'),os=tx.objectStore('profile'),q=os.get('main');let result:Save;let conflict=false;q.onsuccess=()=>{if(q.result&&q.result.revision!==this.data.revision){conflict=true;tx.abort();return}result={...snapshot,revision:this.data.revision+1};os.put(result,'main')};tx.oncomplete=()=>{this.data=result;resolve(result)};tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(Error(conflict?'另一窗口更新了进度，请重新载入':'存档事务未完成'))}));this.queue=task.catch(()=>{});return task}
+ close(){void this.queue.finally(()=>this.db?.close())}
+}

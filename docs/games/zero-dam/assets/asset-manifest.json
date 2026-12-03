@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "units": "meters",
+  "weaponForward": "-Z",
+  "soldierForward": "+Z",
+  "soldierHeight": 1.8,
+  "weapons": [
+    "ar",
+    "smg",
+    "sniper",
+    "dmr",
+    "shotgun",
+    "pistol"
+  ],
+  "weaponAnimations": [
+    "Fire",
+    "Reload",
+    "Inspect",
+    "Equip"
+  ],
+  "soldierAnimations": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Fire",
+    "Hit",
+    "Death"
+  ],
+  "armsAnimations": [
+    "Idle",
+    "Reload",
+    "Melee",
+    "Use"
+  ],
+  "textures": [
+    {
+      "name": "gunmetal",
+      "color": "gunmetal-color.png",
+      "normal": "gunmetal-normal.png",
+      "arm": "gunmetal-arm.png"
+    },
+    {
+      "name": "polymer",
+      "color": "polymer-color.png",
+      "normal": "polymer-normal.png",
+      "arm": "polymer-arm.png"
+    },
+    {
+      "name": "camo",
+      "color": "camo-color.png",
+      "normal": "camo-normal.png",
+      "arm": "camo-arm.png"
+    },
+    {
+      "name": "canvas",
+      "color": "canvas-color.png",
+      "normal": "canvas-normal.png",
+      "arm": "canvas-arm.png"
+    },
+    {
+      "name": "leather",
+      "color": "leather-color.png",
+      "normal": "leather-normal.png",
+      "arm": "leather-arm.png"
+    },
+    {
+      "name": "metal",
+      "color": "metal-color.png",
+      "normal": "metal-normal.png",
+      "arm": "metal-arm.png"
+    },
+    {
+      "name": "concrete-photo",
+      "color": "concrete-photo-color.jpg",
+      "normal": "concrete-photo-normal.jpg",
+      "arm": "concrete-photo-arm.jpg"
+    },
+    {
+      "name": "ground-photo",
+      "color": "ground-photo-color.jpg",
+      "normal": "ground-photo-normal.jpg",
+      "arm": "ground-photo-arm.jpg"
+    }
+  ]
+}

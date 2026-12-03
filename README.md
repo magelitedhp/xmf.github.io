@@ -28,14 +28,14 @@ https://magelitedhp.github.io/xmf.github.io/
 
 | 游戏 | 内容 | 实现 |
 | --- | --- | --- |
-| 雾港禁区 | 原创单人 3D 搜打撤；潮汐工业港、三套装备、八名巡逻守卫、十二处物资点与三条条件撤离路线 | Three.js + TypeScript；程序化场景与合成音效，第一人称射击、背包、持久仓库和存档导入导出；键鼠 / 触屏，游戏按需加载 |
+| 零号大坝 | 原创单人 3D FPS 搜打撤；六个区域、六类枪械、十八名 AI、二十处容器与五条撤离路线 | Three.js + Rapier + GLB / PBR；格子背包拖拽、仓库经济、IndexedDB 事务存档，按需加载 |
 | 星穹扫雷 | 星际逻辑勘探；三档星区、每日星图、首触安全、连锁开格、扫描脉冲与断点续玩 | Vue + TypeScript + Canvas；三种光谱、星云流星、粒子与合成音效，支持键盘、触屏长按及全屏 |
 | 数独 | 经典逻辑解谜；五档难度、唯一解生成、候选笔记、撤销、提示、计时、最佳成绩与断点续玩 | Vue + TypeScript；桌面键盘 / 手机触屏 / 全屏，题目与求解验证均在浏览器本地完成 |
 | 超级玛丽 | 像素平台冒险；四个世界、十二枚星章、变身道具、隐藏金币房、检查点与城堡首领 | TypeScript + Canvas + WebAudio，编译为可离线打开的单 HTML；键盘 / 多指触屏 / 全屏，保留全部构建中间文件；见 [游戏 README](games-src/super-mario/README.md) |
 | 烬灯行 | 像素横版动作肉鸽；十层两首领、三段连击、冲刺无敌、每层三选一强化 | Vue + Canvas，支持键盘、鼠标与触屏；移动端按钮独立位于画面下方，横屏及全屏时也不遮挡画面 |
 | 瓜体实验室 | 半流体水果合成；果冻 / 半流体 / 果汁三种材质、容器倾斜、能量搅动、十级水果演化与本地最高分 | Canvas 物理模拟，支持鼠标、键盘及触屏；独立 HTML 配合 `studio.css`，站内 iframe 自适应内容高度 |
 
-《雾港禁区》使用程序化低多边形场景，地图、模型与音效均在项目内生成；当前为单人 AI 版本，包含搜刮、战斗、撤离和仓库循环。《烬灯行》使用 Canvas 实时绘制像素画面；《瓜体实验室》围绕可变物性与流体变形展开；《超级玛丽》的像素画面、关卡与合成配乐均在项目内完成。
+《零号大坝》使用原创 GLB 枪械 / 角色与本地 PBR 材质，在 240 × 240 米地图上提供单人 AI 搜打撤和仓库循环；详见 [开发与验收说明](src/modules/game/games/zero-dam/README.md)。《烬灯行》使用 Canvas 实时绘制像素画面；《瓜体实验室》围绕可变物性与流体变形展开；《超级玛丽》的像素画面、关卡与合成配乐均在项目内完成。
 
 ## 目录结构
 
@@ -50,7 +50,7 @@ src/
   modules/lxmusic/               # 独立 Yumo Music、沉浸舞台、列表/下载/设置内核
   modules/reader/                # 书架、默认书单、MD/TXT/EPUB 解析、书源与阅读器
   modules/game/                  # 游戏列表、详情、GameFrame 与 data/games.ts 注册表
-    games/fog-port/               # 雾港禁区场景、战斗引擎、地图、存档与界面
+    games/zero-dam/               # 零号大坝渲染、物理、AI、背包、存档与界面
     games/ember-lantern/          # 烬灯行组件与 engine/
     games/melon-fluid/            # 瓜体实验室自适应 iframe 组件
     games/sudoku/                 # 数独唯一解生成器、棋盘与本地存档
@@ -61,7 +61,7 @@ src/
 public/
   default-read/                 # 自动加入书架的文本、EPUB 与相对图片附件
   games/<slug>/cover.svg          # 游戏 SVG 封面
-  games/fog-port/cover.webp       # 雾港禁区实机场景封面
+  games/zero-dam/                 # GLB 模型、PBR 贴图、实机封面与许可证
   games/melon-fluid/              # 瓜体实验室 HTML、样式与封面
   games/super-mario/              # 超级玛丽单文件 HTML 与生成的 SVG 封面
   music/covers/                  # 主题歌单与精选合集 SVG 封面
