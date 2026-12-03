@@ -5,17 +5,19 @@ import path from 'node:path';
 import os from 'node:os';
 import {syncPages} from '../scripts/sync-pages.mjs';
 
-test('Pages sync publishes the game entry and new chunks while preserving domain and docs',async()=>{
+test('Pages sync publishes current games and chunks and removes retired games while preserving domain and docs',async()=>{
   const root=await mkdtemp(path.join(os.tmpdir(),'yumo-pages-'));
   try{
-    for(const dir of ['dist/assets','dist/games/pvz-kindergarten/native','docs/assets'])await mkdir(path.join(root,dir),{recursive:true});
+    for(const dir of ['dist/assets','dist/games/current-game','docs/assets','docs/games/retired-game'])await mkdir(path.join(root,dir),{recursive:true});
     const files={
       'dist/index.html':'<script src="./assets/new.js"></script>',
-      'dist/assets/new.js':'pvz-kindergarten',
+      'dist/assets/new.js':'current-game',
       'dist/.nojekyll':'',
-      'dist/games/pvz-kindergarten/index.html':'original-layout preview',
-      'dist/games/pvz-kindergarten/native/availability.json':'{"resourcesReady":false}',
+      'dist/games/current-game/index.html':'current game',
+      'dist/games/current-game/cover.svg':'current cover',
       'docs/assets/old.js':'stale',
+      'docs/games/retired-game/index.html':'retired game',
+      'docs/games/retired-game/resources.zip':'retired resources',
       'docs/CNAME':'www.xuxy.cloud',
       'docs/music-api.md':'manual documentation',
       'docs/reader-default-books.md':'default books',
@@ -25,9 +27,10 @@ test('Pages sync publishes the game entry and new chunks while preserving domain
     await syncPages(root);
     for(const[file,body]of Object.entries(files)){
       if(file.startsWith('dist/'))assert.equal(await readFile(path.join(root,'docs',file.slice(5)),'utf8'),body);
-      else if(!file.includes('/assets/'))assert.equal(await readFile(path.join(root,file),'utf8'),body);
+      else if(!file.includes('/assets/')&&!file.includes('/games/'))assert.equal(await readFile(path.join(root,file),'utf8'),body);
     }
     await assert.rejects(access(path.join(root,'docs/assets/old.js')));
+    await assert.rejects(access(path.join(root,'docs/games/retired-game')));
   }finally{await rm(root,{recursive:true,force:true});}
 });
 

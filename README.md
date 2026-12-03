@@ -22,20 +22,20 @@ https://magelitedhp.github.io/xmf.github.io/
 - Yumo 阅读：移动端立体书架、列表/宫格与筛选、MD/TXT/EPUB 导入解析、默认目录自动书单、Markdown 图文阅读、内置 11 条 so-novel 书源的一键导入与聚合搜索、书籍详情及分层章节目录；阅读器支持进度保存、目录搜索、字号/行距/页边距/段间距/版心设置、五种纸张与日夜切换，并可导出 TXT 或 EPUB。默认目录见 [默认阅读内容说明](docs/reader-default-books.md)，书源格式见 [阅读书源文档](docs/reader-sources.md)。
 - 灵感工作台：包含 JSON、Base64、配色、URL、时间戳、文本处理、图片压缩转换、二维码生成与文本差异对比；输入内容和文件均在浏览器内处理。
 - 交互实验：嵌入 [AquaInkGL](https://github.com/WishMelz/AquaInkGL) 的 WebGL 流体画布，可拖动绘制、注入色彩、暂停、隐藏介绍与全屏游玩。
-- 游戏厅：`/games` 支持全部 / 动作 / 策略 / 物理 / 益智筛选，`/games/:slug` 提供游戏画面、操作说明、全屏工具栏与其他游戏入口。
+- 游戏厅提供全部 / 动作 / 物理 / 益智筛选，`/games/:slug` 提供游戏画面、操作说明、全屏工具栏与其他游戏入口。
 
 ## 游戏
 
 | 游戏 | 内容 | 实现 |
 | --- | --- | --- |
-| 植物大战僵尸幼儿园版 | V0.9.5 浏览器移植测试版；原始标题、主菜单与动画，自动加载资源并保存进度 | 独立 WASM 引擎；约 170 MiB 资源分包随站点部署，支持校验、缓存与重试；完整一致性仍待核对，见 [移植说明](games-src/pvz-kindergarten/README.md) |
+| 雾港禁区 | 原创单人 3D 搜打撤；潮汐工业港、三套装备、八名巡逻守卫、十二处物资点与三条条件撤离路线 | Three.js + TypeScript；程序化场景与合成音效，第一人称射击、背包、持久仓库和存档导入导出；键鼠 / 触屏，游戏按需加载 |
 | 星穹扫雷 | 星际逻辑勘探；三档星区、每日星图、首触安全、连锁开格、扫描脉冲与断点续玩 | Vue + TypeScript + Canvas；三种光谱、星云流星、粒子与合成音效，支持键盘、触屏长按及全屏 |
 | 数独 | 经典逻辑解谜；五档难度、唯一解生成、候选笔记、撤销、提示、计时、最佳成绩与断点续玩 | Vue + TypeScript；桌面键盘 / 手机触屏 / 全屏，题目与求解验证均在浏览器本地完成 |
 | 超级玛丽 | 像素平台冒险；四个世界、十二枚星章、变身道具、隐藏金币房、检查点与城堡首领 | TypeScript + Canvas + WebAudio，编译为可离线打开的单 HTML；键盘 / 多指触屏 / 全屏，保留全部构建中间文件；见 [游戏 README](games-src/super-mario/README.md) |
 | 烬灯行 | 像素横版动作肉鸽；十层两首领、三段连击、冲刺无敌、每层三选一强化 | Vue + Canvas，支持键盘、鼠标与触屏；移动端按钮独立位于画面下方，横屏及全屏时也不遮挡画面 |
 | 瓜体实验室 | 半流体水果合成；果冻 / 半流体 / 果汁三种材质、容器倾斜、能量搅动、十级水果演化与本地最高分 | Canvas 物理模拟，支持鼠标、键盘及触屏；独立 HTML 配合 `studio.css`，站内 iframe 自适应内容高度 |
 
-除明确标注的移植游戏外，其余游戏在项目内独立实现。《烬灯行》使用 Canvas 实时绘制像素画面；《瓜体实验室》围绕可变物性与流体变形展开；《超级玛丽》的像素画面、关卡与合成配乐均在项目内完成。幼儿园版采用独立开源引擎，原始资源与引擎许可证分别处理。
+《雾港禁区》使用程序化低多边形场景，地图、模型与音效均在项目内生成；当前为单人 AI 版本，包含搜刮、战斗、撤离和仓库循环。《烬灯行》使用 Canvas 实时绘制像素画面；《瓜体实验室》围绕可变物性与流体变形展开；《超级玛丽》的像素画面、关卡与合成配乐均在项目内完成。
 
 ## 目录结构
 
@@ -50,6 +50,7 @@ src/
   modules/lxmusic/               # 独立 Yumo Music、沉浸舞台、列表/下载/设置内核
   modules/reader/                # 书架、默认书单、MD/TXT/EPUB 解析、书源与阅读器
   modules/game/                  # 游戏列表、详情、GameFrame 与 data/games.ts 注册表
+    games/fog-port/               # 雾港禁区场景、战斗引擎、地图、存档与界面
     games/ember-lantern/          # 烬灯行组件与 engine/
     games/melon-fluid/            # 瓜体实验室自适应 iframe 组件
     games/sudoku/                 # 数独唯一解生成器、棋盘与本地存档
@@ -60,6 +61,7 @@ src/
 public/
   default-read/                 # 自动加入书架的文本、EPUB 与相对图片附件
   games/<slug>/cover.svg          # 游戏 SVG 封面
+  games/fog-port/cover.webp       # 雾港禁区实机场景封面
   games/melon-fluid/              # 瓜体实验室 HTML、样式与封面
   games/super-mario/              # 超级玛丽单文件 HTML 与生成的 SVG 封面
   music/covers/                  # 主题歌单与精选合集 SVG 封面
@@ -75,11 +77,10 @@ docs/                            # GitHub Pages 发布目录
 npm install
 npm run dev
 npm run build
-npm run build:pages        # 生成游戏加载器、构建并同步 docs，保留域名与说明文档
-node --test tests/*.test.mjs # 扫雷规则、播放 / 路由分包恢复与默认阅读回归测试
+npm run build:pages        # 构建并同步 docs，清理过期游戏资源，保留域名与说明文档
+node --test tests/*.test.mjs # 游戏规则、存档、播放 / 路由分包恢复与默认阅读回归测试
 npm run game:mario         # 类型检查并生成超级玛丽单 HTML 与 SVG 封面
 npm run game:mario:watch   # 监听超级玛丽源码自动重编
-npm run game:pvz           # 生成幼儿园版原始界面加载器
 ```
 
 本地打开 `http://localhost:5173/`（Hash 路由，例如 `/#/games/ember-lantern`）。`npm run build` 输出到 `dist/`；发版时再同步到 `docs/`，保留其中的 `CNAME` 域名配置、`.nojekyll`（关闭 Jekyll，避免下划线开头的构建分块被过滤）与 `music-api.md` 文档，提交并推送以触发 GitHub Pages 更新。

@@ -11,15 +11,21 @@ export async function syncPages(root=projectRoot){
   const docs=path.join(root,'docs');
   await access(path.join(dist,'index.html'));
   await mkdir(docs,{recursive:true});
-  // Refuse linked directories before replacing managed, hashed build assets.
+  // Refuse linked directories before replacing generated assets and game resources.
   for(const directory of [dist,docs]){
     if(path.relative(root,await realpath(directory))!==path.basename(directory))throw new Error('Publish directory must stay inside the project');
   }
-  const assets=path.join(docs,'assets');
-  try{
-    if(path.relative(docs,await realpath(assets))!=='assets')throw new Error('Asset directory must stay inside docs');
-    await rm(assets,{recursive:true});
-  }catch(error){if(error.code!=='ENOENT')throw error;}
+  for (const name of ['assets', 'games']) {
+    const directory = path.join(docs, name);
+    try {
+      if (path.relative(docs, await realpath(directory)) !== name) {
+        throw new Error('Generated directory must stay inside docs');
+      }
+      await rm(directory, { recursive: true });
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
   for(const entry of await readdir(dist)){
     if(preserved.has(entry))continue;
     await cp(path.join(dist,entry),path.join(docs,entry),{recursive:true});
