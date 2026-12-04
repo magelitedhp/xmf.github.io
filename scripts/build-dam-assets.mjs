@@ -118,12 +118,24 @@ function weapon(type){
  const mag=root.getObjectByName('magazine'),base=mag.position.toArray();
  root.animations=[
    new T.AnimationClip('Fire',.16,[posTrack('receiver',[0,.035,.16],[[0,0,0],[0,.004,.025],[0,0,0]]),posTrack('bolt',[0,.03,.08,.16],[[0,0,0],[0,0,.04],[0,0,0],[0,0,0]])]),
-   new T.AnimationClip('Reload',2.2,[quatTrack('receiver',[0,.35,1.7,2.2],[0,.32,.32,0],'z'),posTrack('magazine',[0,.4,.8,1.4,1.8,2.2],[base,base,[base[0],base[1]-.32,base[2]+.1],[base[0],base[1]-.32,base[2]+.1],base,base])]),
+   new T.AnimationClip('Reload',2.2,[quatTrack('receiver',[0,.35,1.7,2.2],[0,.32,.32,0],'z'),posTrack('magazine',[0,.4,.8,1.4,1.584,2.2],[base,base,[base[0],base[1]-.32,base[2]+.1],[base[0],base[1]-.32,base[2]+.1],base,base])]),
+   new T.AnimationClip('ReloadEmpty',2.6,[quatTrack('receiver',[0,.35,2.1,2.6],[0,.32,.32,0],'z'),posTrack('magazine',[0,.4,.8,1.4,1.872,2.6],[base,base,[base[0],base[1]-.32,base[2]+.1],[base[0],base[1]-.32,base[2]+.1],base,base]),posTrack('bolt',[0,2.1,2.34,2.5,2.6],[[0,0,0],[0,0,0],[0,0,.065],[0,0,0],[0,0,0]])]),
    new T.AnimationClip('Inspect',2.8,[quatTrack('receiver',[0,.6,1.4,2.1,2.8],[0,.7,.7,-.35,0],'z')]),
    new T.AnimationClip('Equip',.5,[posTrack('receiver',[0,.5],[[0,-.2,.15],[0,0,0]])]),
  ];return root
 }
 
+function knife(){
+ const g=new T.Group();g.name='field_knife';const blade=joint(g,'blade',0,0,0);
+ profile(blade,[[.045,-.08],[-.11,-.08],[-.43,-.035],[-.50,.005],[-.43,.036],[-.11,.015],[.045,.015]],.008,steel,0,0,0,'honed_blade');
+ profile(blade,[[-.14,-.065],[-.42,-.025],[-.46,.005],[-.14,-.016]],.009,black,0,0,0,'blade_fuller');
+ bevel(g,.075,.026,.026,0,-.025,-.11,steel,.005,'finger_guard');
+ bevel(g,.035,.07,.16,0,-.032,-.005,rubber,.012,'textured_grip');
+ for(let z=-.065;z<.07;z+=.022)bevel(g,.038,.074,.008,0,-.032,z,olive,.003,'grip_ridge');
+ for(const z of [-.05,.04])cylinder(g,.005,.04,0,-.03,z,steel,'x',8);
+ torus(g,.012,.004,0,-.032,.085,steel,'x');
+ g.animations=[new T.AnimationClip('Inspect',2.4,[quatTrack('blade',[0,.6,1.5,2.4],[0,.65,-.35,0],'z')])];return g
+}
 // Ring-based tailored surfaces, with elbow/knee creases and asymmetrical cloth folds.
 // These are shaped anatomical meshes, not capsule stand-ins.
 function tailored(parent,rings,material,name='tailored',segments=16){const positions=[],uv=[],idx=[];for(let j=0;j<rings.length;j++){const [y,rx,rz,ox=0,oz=0]=rings[j];for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2,fold=1+Math.sin(a*5+j*2.1)*.035;positions.push(ox+Math.cos(a)*rx*fold,y,oz+Math.sin(a)*rz*fold);uv.push(i/segments,j/(rings.length-1))}}for(let j=0;j<rings.length-1;j++)for(let i=0;i<segments;i++){const a=j*(segments+1)+i,b=a+segments+1;idx.push(a,b,a+1,a+1,b,b+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return mesh(parent,g,material,0,0,0,name)}
@@ -184,6 +196,7 @@ if(object.animations.length){doc.animations=[];for(const clip of object.animatio
 doc.buffers=[{byteLength:offset}];const json=Buffer.from(JSON.stringify(doc)),jp=Buffer.alloc((4-json.length%4)%4,32),bin=Buffer.concat(buffers),header=Buffer.alloc(12),jh=Buffer.alloc(8),bh=Buffer.alloc(8);header.writeUInt32LE(0x46546c67);header.writeUInt32LE(2,4);header.writeUInt32LE(12+8+json.length+jp.length+8+bin.length,8);jh.writeUInt32LE(json.length+jp.length);jh.writeUInt32LE(0x4e4f534a,4);bh.writeUInt32LE(bin.length);bh.writeUInt32LE(0x004e4942,4);await fs.writeFile(path.join(out,name),Buffer.concat([header,jh,json,jp,bh,bin]));console.log(name,Math.round((12+8+json.length+jp.length+8+bin.length)/1024)+' KiB',doc.meshes.length+' meshes')
 }
 for(const type of ['ar','smg','sniper','dmr','shotgun','pistol'])await exportGlb(weapon(type),`weapon-${type}.glb`)
+await exportGlb(knife(),'knife.glb')
 await exportGlb(arms(),'arms.glb')
 await exportGlb(soldier(),'soldier.glb')
 
@@ -197,4 +210,4 @@ const textureManifest = [
  ...Object.keys(materialRecipes).map(n=>({name:n,color:`${n}-color.png`,normal:`${n}-normal.png`,arm:`${n}-arm.png`})),
  ...['concrete-photo','ground-photo'].map(n=>({name:n,color:`${n}-color.jpg`,normal:`${n}-normal.jpg`,arm:`${n}-arm.jpg`})),
 ]
-await fs.writeFile(path.join(out,'asset-manifest.json'),JSON.stringify({version:1,units:'meters',weaponForward:'-Z',soldierForward:'+Z',soldierHeight:1.8,weapons:['ar','smg','sniper','dmr','shotgun','pistol'],weaponAnimations:['Fire','Reload','Inspect','Equip'],soldierAnimations:['Idle','Walk','Run','Fire','Hit','Death'],armsAnimations:['Idle','Reload','Melee','Use'],textures:textureManifest},null,2))
+await fs.writeFile(path.join(out,'asset-manifest.json'),JSON.stringify({version:1,units:'meters',weaponForward:'-Z',soldierForward:'+Z',soldierHeight:1.8,weapons:['ar','smg','sniper','dmr','shotgun','pistol'],weaponAnimations:['Fire','Reload','ReloadEmpty','Inspect','Equip'],meleeModel:'knife.glb',soldierAnimations:['Idle','Walk','Run','Fire','Hit','Death'],armsAnimations:['Idle','Reload','Melee','Use'],textures:textureManifest},null,2))

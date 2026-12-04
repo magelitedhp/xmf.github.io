@@ -1,3 +1,4 @@
+import { containerModel,type ContainerModel } from './container-model'
 import * as T from 'three'
 import RAPIER from '@dimforge/rapier3d-compat'
 import { Pathfinding } from 'three-pathfinding'
@@ -8,7 +9,7 @@ import { batchModel } from './optimize'
 
 export interface Solid{x:number;y:number;z:number;w:number;h:number;d:number}
 export class DamWorld{
- scene:T.Scene; physics:RAPIER.World; solids:Solid[]=[]; walls:T.Object3D[]=[]; doors=new Map<string,{pivot:T.Group;collider:RAPIER.Collider;x:number;z:number;open:boolean}>(); crates=new Map<string,T.Group>(); nav=new Pathfinding(); materials:T.Material[]=[]; textures:T.Texture[]=[]; water!:T.Mesh; generator!:T.Mesh
+ scene:T.Scene; physics:RAPIER.World; solids:Solid[]=[]; walls:T.Object3D[]=[]; doors=new Map<string,{pivot:T.Group;collider:RAPIER.Collider;x:number;z:number;open:boolean}>(); crates=new Map<string,T.Group>();crateModels=new Map<string,ContainerModel>();crateColliders=new Map<string,RAPIER.Collider>(); nav=new Pathfinding(); materials:T.Material[]=[]; textures:T.Texture[]=[]; water!:T.Mesh; generator!:T.Mesh
  constructor(scene:T.Scene,physics:RAPIER.World){this.scene=scene;this.physics=physics}
  async build(){
   const loader=new T.TextureLoader()
@@ -47,14 +48,14 @@ export class DamWorld{
   for(const [x,z]of [[-83,15],[-42,12],[55,60],[-80,-20],[9,-15]]){this.container(x,z,metal,dark);this.box(x+7,.65,z+4,2,1.3,2,wood)}
   for(const [x,z]of [[-76,38],[-52,46],[36,47]])this.sandbags(x,z,wood)
   this.truck(97,65,metal,dark);this.truck(-80,87,metal,dark)
-  for(const c of CONTAINERS){const group=new T.Group();group.position.set(c.x,c.y,c.z);this.scene.add(group);const body=this.box(0,.42,0,1.3,.8,.85,c.tier>2?dark:metal,false,group);body.userData.container=c.id;this.box(0,.85,0,1.34,.12,.89,dark,false,group);for(const x of [-.5,.5])this.box(x,.45,.45,.12,.4,.07,metal,false,group);this.box(0,.53,.46,.26,.12,.06,paint,false,group);this.crates.set(c.id,group);this.collider({x:c.x,y:c.y+.4,z:c.z,w:1.3,h:.8,d:.85})}
+  for(const c of CONTAINERS){const model=containerModel(c.kind,metal,dark);model.root.position.set(c.x,c.y,c.z);this.scene.add(model.root);this.crates.set(c.id,model.root);this.crateModels.set(c.id,model);const {w,h,d}=model.size;this.crateColliders.set(c.id,this.collider({x:c.x,y:c.y+h/2,z:c.z,w,h,d}))}
   this.generator=this.box(POWER.x,1,POWER.z,1.7,2,1.2,dark);this.box(POWER.x,1.4,POWER.z+.62,.6,.4,.04,paint,false);this.sign('供电开关',POWER.x,2.7,POWER.z+.7,2.6)
   for(const exit of EXITS){const ring=new T.Mesh(new T.RingGeometry(2.6,2.7,48),new T.MeshBasicMaterial({color:0x78d6b6,transparent:true,opacity:.7,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(exit.x,.05,exit.z);this.scene.add(ring);this.sign(exit.name,exit.x,2.5,exit.z-2,4);this.pipe(new T.Vector3(exit.x-2,0,exit.z-2),new T.Vector3(exit.x-2,3,exit.z-2),.05,metal)}
   this.vegetation(wood,dark)
   // Only merge static scene geometry; doors remain independent animated groups.
   const staticRoot=new T.Group();this.scene.add(staticRoot)
   const doors=new Set([...this.doors.values()].map(d=>d.pivot))
-  for(const o of [...this.scene.children])if(o!==staticRoot&&o!==this.water&&!doors.has(o as T.Group)&&(o instanceof T.Mesh||o instanceof T.Group))staticRoot.add(o)
+  for(const o of [...this.scene.children])if(o!==staticRoot&&o!==this.water&&!doors.has(o as T.Group)&&![...this.crates.values()].includes(o as T.Group)&&(o instanceof T.Mesh||o instanceof T.Group))staticRoot.add(o)
   batchModel(staticRoot,[])
   this.makeNav();this.physics.step()
  }
@@ -87,6 +88,8 @@ export class DamWorld{
   this.box(x,h-.3,z,3,.1,.3,metal,false)
   this.box(x,h-.37,z,2.8,.025,.18,new T.MeshStandardMaterial({color:0xf0dbb4,emissive:0xf0dbb4,emissiveIntensity:2}),false)
  }
+ setContainer(id:string,progress:number,instant=false){const m=this.crateModels.get(id);if(!m)return;m.target=progress;if(instant)m.progress=progress}
+ surfaceAt(point:T.Vector3,normal=new T.Vector3(0,0,1)){const ray=new T.Raycaster(point.clone().addScaledVector(normal,.1),normal.clone().negate(),0,.25),hit=ray.intersectObjects(this.scene.children,true)[0],material=(hit?.object as T.Mesh)?.material as T.MeshStandardMaterial|undefined;return material?.metalness&&material.metalness>.3?'metal':material?.color?.getHex()===0x85745a?'wood':'stone'}
  setDoor(id:string,open:boolean){const d=this.doors.get(id);if(!d)return;d.open=open;d.collider.setEnabled(!open)}
  container(x:number,z:number,mat:T.Material,dark:T.Material){this.box(x,1.4,z,5,2.8,9,mat);for(let dz=-4.3;dz<4.5;dz+=.45)for(const side of [-1,1])this.box(x+side*2.52,1.4,z+dz,.06,2.5,.12,dark,false);this.sign('HYDRO / 07',x,1.8,z+4.55,3)}
  sandbags(x:number,z:number,mat:T.Material){for(let row=0;row<3;row++)for(let n=0;n<7;n++){const m=new T.Mesh(new T.SphereGeometry(1,10,6),mat);m.scale.set(.65,.18,.34);m.position.set(x+n*1.15+(row%2)*.3,row*.3+.2,z);m.castShadow=true;this.scene.add(m)}this.collider({x:x+3.5,y:.48,z,w:8,h:.96,d:.7})}
@@ -108,5 +111,5 @@ export class DamWorld{
   for(let x=-116;x<116;x+=2)for(let z=-116;z<116;z+=2){if(blocked(x+1,z+1))continue;const g=new T.PlaneGeometry(2,2);g.rotateX(-Math.PI/2);g.translate(x+1,0,z+1);gs.push(g)}const geometry=mergeGeometries(gs);this.nav.setZoneData('dam',Pathfinding.createZone(geometry,.01));gs.forEach(g=>g.dispose());geometry.dispose()
  }
  path(a:{x:number;z:number},b:{x:number;z:number}){const start=new T.Vector3(a.x,0,a.z);const group=this.nav.getGroup('dam',start);if(group===null)return[];for(const [dx,dz]of [[0,0],[0,1.5],[1.5,0],[-1.5,0],[0,-1.5],[2,2],[-2,2]]){const result=this.nav.findPath(start,new T.Vector3(b.x+dx,0,b.z+dz),'dam',group);if(result?.length)return result}return[]}
- update(dt:number,time:number){for(const d of this.doors.values())d.pivot.rotation.y=T.MathUtils.damp(d.pivot.rotation.y,d.open?-Math.PI/2:0,9,dt);(this.water.material as T.Material).opacity=.7+Math.sin(time*.4)*.05}
+ update(dt:number,time:number){for(const m of this.crateModels.values()){m.progress=T.MathUtils.damp(m.progress,m.target,12,dt);m.dial.rotation.z=Math.min(1,m.progress/.55)*Math.PI*2;m.lid.rotation[m.axis]=T.MathUtils.smoothstep(m.progress,.5,1)*m.angle}for(const d of this.doors.values())d.pivot.rotation.y=T.MathUtils.damp(d.pivot.rotation.y,d.open?-Math.PI/2:0,9,dt);(this.water.material as T.Material).opacity=.7+Math.sin(time*.4)*.05}
 }

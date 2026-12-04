@@ -14,3 +14,22 @@
 @media(max-width:600px){.zd-inventory-columns{grid-template-columns:1fr 1fr}.zd-inventory-columns .zd-grid{max-width:100%}}
 
 .zd-item{touch-action:none}.zd-inventory .zd-overlay{backdrop-filter:none}
+
+.zd-debug{position:absolute;top:160px;left:24px;background:#101a16df;color:#e9eccd;font:12px monospace;padding:8px}
+.zd-app .zd-item{touch-action:none}
+.zd-app .zd-item.unknown{color:#85918b;border-color:#58635d;background:repeating-linear-gradient(135deg,#202a26 0 8px,#25302b 8px 9px)}
+.zd-app .zd-item.searching{border-color:#b6c3aa;box-shadow:inset 0 0 18px #c8e0bc1a}
+.zd-item.searching::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#e3f1cd25 50%,transparent 70%);animation:zd-scan 1.3s linear infinite;pointer-events:none}
+.zd-item .scanning{animation:zd-spin 1.1s linear infinite}
+.zd-item progress{position:absolute;bottom:2px;left:5%;width:90%;height:3px}
+.zd-item.revealing{animation:zd-reveal .7s ease-out}
+.zd-item.quality-2.revealing{box-shadow:inset 0 0 15px #68a9d844}
+.zd-item.quality-3.revealing{animation:zd-reveal 1s ease-out;box-shadow:inset 0 0 18px #ad83cd55}
+.zd-item.quality-4.revealing::after,.zd-item.quality-5.revealing::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,#f1d89888,transparent);animation:zd-glint 1.1s ease-out;pointer-events:none}
+.zd-item.quality-5.revealing::after{background:linear-gradient(110deg,transparent,#ec8f8288,transparent);animation-duration:1.4s}
+.zd-hud{font-weight:500;text-shadow:0 1px 2px #000}.zd-vitals,.zd-ammo{padding:10px 12px;background:linear-gradient(90deg,#0f1b17ad,transparent);border-left:2px solid #b3c49e77}.zd-ammo{border-left:0;border-right:2px solid #b3c49e77;background:linear-gradient(270deg,#0f1b17ad,transparent)}
+@keyframes zd-scan{from{transform:translateY(-85%)}to{transform:translateY(85%)}}
+@keyframes zd-spin{to{transform:rotate(360deg)}}
+@keyframes zd-reveal{from{opacity:.5;filter:brightness(1.6)}to{opacity:1;filter:brightness(1)}}
+@keyframes zd-glint{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.zd-item,.zd-item::after,.zd-item .scanning{animation:none!important}}

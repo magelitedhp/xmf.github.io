@@ -15,9 +15,11 @@
   "weaponAnimations": [
     "Fire",
     "Reload",
+    "ReloadEmpty",
     "Inspect",
     "Equip"
   ],
+  "meleeModel": "knife.glb",
   "soldierAnimations": [
     "Idle",
     "Walk",

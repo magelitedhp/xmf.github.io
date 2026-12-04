@@ -2,8 +2,8 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 /** Combine static surfaces below each animated joint, preserving animation pivots. */
-export function batchModel(root:T.Object3D, clips:T.AnimationClip[]){
- const names=new Set(clips.flatMap(c=>c.tracks.map(t=>t.name.split('.')[0])))
+export function batchModel(root:T.Object3D, clips:T.AnimationClip[],preserve:string[]=[]){
+ const names=new Set([...preserve,...clips.flatMap(c=>c.tracks.map(t=>t.name.split('.')[0]))])
  root.updateMatrixWorld(true)
  const groups=new Map<string,{anchor:T.Object3D;material:T.Material;head:boolean;geometries:T.BufferGeometry[]}>(),meshes:T.Mesh[]=[]
  root.traverse(o=>{if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||Array.isArray(o.material))return;let anchor:T.Object3D=o.parent??root;while(anchor!==root&&!names.has(anchor.name))anchor=anchor.parent??root

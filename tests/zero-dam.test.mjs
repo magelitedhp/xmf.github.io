@@ -14,7 +14,7 @@ function load(name,imports={},globals={}){
  const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText
  const module={exports:{}};runInNewContext(js,{module,exports:module.exports,require:n=>{assert.ok(n in imports,`unexpected import ${n}`);return imports[n]},console,structuredClone,AbortController,...globals});return module.exports
 }
-const config=load('config'),inv=load('inventory',{'./config':config}),state=load('state',{'./config':config,'./inventory':inv})
+const lootConfig=load('loot-config'),catalog=load('loot-catalog'),config=load('config',{'./loot-config':lootConfig,'./loot-catalog':catalog}),inv=load('inventory',{'./config':config,'./loot-config':lootConfig}),loot=load('loot',{'./config':config,'./inventory':inv,'./loot-config':lootConfig}),state=load('state',{'./config':config,'./inventory':inv,'./loot':loot})
 function activeSave(){const s=state.freshSave(),r=state.createRaid(s);s.active=r;s.loadout=null;s.supplies.items=[];s.safe.items=[];return s}
 test('new deployment transfers unique gear and all supply instances into a valid raid',()=>{
  const s=activeSave(),r=s.active;const decoded=state.parseSave(JSON.stringify(s));assert.equal(decoded.active.enemies.length,18);assert.equal(Object.keys(r.containers).length,20);assert.equal(state.carried(r).flatMap(g=>g.items).length,7)
@@ -55,7 +55,8 @@ test('Rapier controller walks, stops at walls, jumps and changes collision heigh
 const noop=()=>{},ctx=new Proxy({},{get:()=>noop,set:()=>true}),document={createElement:()=>({width:256,height:256,getContext:()=>ctx}),pointerLockElement:null}
 const mockThree={...THREE,TextureLoader:class{async loadAsync(){return new THREE.Texture()}}}
 const opt=load('optimize',{'three':THREE,'three/addons/utils/BufferGeometryUtils.js':{mergeGeometries}})
-const {DamWorld}=load('world',{'three':mockThree,'@dimforge/rapier3d-compat':{default:R},'three-pathfinding':{Pathfinding},'three/addons/geometries/RoundedBoxGeometry.js':{RoundedBoxGeometry},'three/addons/utils/BufferGeometryUtils.js':{mergeGeometries},'./config':config,'./optimize':opt},{document})
+const containerModels=load('container-model',{'three':THREE,'three/addons/geometries/RoundedBoxGeometry.js':{RoundedBoxGeometry},'./loot-config':lootConfig,'./optimize':opt})
+const {DamWorld}=load('world',{'three':mockThree,'@dimforge/rapier3d-compat':{default:R},'three-pathfinding':{Pathfinding},'three/addons/geometries/RoundedBoxGeometry.js':{RoundedBoxGeometry},'three/addons/utils/BufferGeometryUtils.js':{mergeGeometries},'./config':config,'./optimize':opt,'./container-model':containerModels},{document})
 let world,physics
 test('all outdoor exits and building entrances are connected by the actual nav mesh',async()=>{
  physics=new R.World({x:0,y:-18,z:0});world=new DamWorld(new THREE.Scene(),physics);await world.build()

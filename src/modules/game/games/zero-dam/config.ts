@@ -1,3 +1,5 @@
+import { EXTRA_LOOT } from './loot-catalog'
+import { LOOT_PROFILES, type ContainerKind } from './loot-config'
 export const ASSETS = `${import.meta.env.BASE_URL}games/zero-dam/assets/`
 export const DURATION = 1200
 export const SIZE = 240
@@ -15,16 +17,17 @@ export type ItemKind = 'loot' | 'ammo' | 'medical' | 'weapon' | 'attachment' | '
 export interface ItemDef { id: string; name: string; tier: number; w: number; h: number; weight: number; value: number; stack: number; kind: ItemKind; icon: string; description: string }
 const loot = (id:string,name:string,tier:number,w:number,h:number,weight:number,value:number,icon:string,description:string):ItemDef=>({id,name,tier,w,h,weight,value,stack:1,kind:'loot',icon,description})
 export const ITEMS: ItemDef[] = [
+  ...EXTRA_LOOT,
   loot('wire','铜线线轴',0,1,1,.3,90,'coil','维修电路的基础材料'),loot('tools','精密工具组',1,2,2,1.8,420,'case','工业维修工具'),
   loot('food','野战口粮',0,1,2,.5,130,'pack','密封补给'),loot('radio','加密电台',2,2,2,1.1,780,'radio','军营通讯设备'),
   loot('chip','控制芯片',3,1,1,.1,1200,'chip','水电控制组件'),loot('drive','加密硬盘',3,2,1,.4,1600,'drive','记录着坝区运行日志'),
   loot('lens','精密光学组',4,2,2,.8,3600,'lens','高精度观测设备'),loot('watch','纪念金表',4,1,1,.2,2800,'watch','水电工程纪念品'),
   loot('core','聚变实验核心',5,2,3,3.2,9800,'core','试验控制站中的稀有部件'),loot('battery','高密度电池',1,1,2,1.2,260,'battery','供电站的备用能源'),
   loot('files','工程蓝图',2,2,1,.3,650,'files','行政辖区档案'),loot('key','检修凭证',2,1,1,.05,350,'key','可用于坝体检修通道撤离'),
-  ...['556','9mm','762','12g'].map((a,i):ItemDef=>({id:`ammo-${a}`,name:`${a} 弹药`,tier:1,w:1,h:1,weight:.016,value:[6,4,10,8][i],stack:60,kind:'ammo',icon:'ammo',description:'按弹药口径匹配武器'})),
+  ...['556','9mm','762','12g'].map((a,i):ItemDef=>({id:`ammo-${a}`,name:`${a} 弹药`,tier:1,w:1,h:1,weight:.016,value:[6,4,10,8][i],stack:60,kind:'ammo',icon:`ammo-${a}`,description:'按弹药口径匹配武器'})),
   ...[['med','急救包',320,'恢复 65 生命'],['bandage','止血绷带',70,'移除流血'],['pain','镇痛剂',100,'60 秒内减轻受伤减速'],['repair','护甲维修包',260,'修复 55 防弹衣耐久'],['grenade','破片手雷',220,'投掷后 3 秒爆炸，掩体阻挡伤害']].map(([id,name,value,description]):ItemDef=>({id:String(id),name:String(name),value:Number(value),description:String(description),tier:1,w:1,h:id==='med'||id==='repair'?2:1,weight:.35,stack:3,kind:'medical',icon:String(id)})),
-  ...Object.entries(WEAPONS).map(([id,w]):ItemDef=>({id:`weapon-${id}`,name:w.name,tier:id==='sniper'?4:2,w:id==='pistol'?2:4,h:2,weight:w.weight,value:w.price,stack:1,kind:'weapon',icon:'weapon',description:w.type})),
-  ...[['optic','全息瞄具','提升开镜精度'],['grip','垂直握把','后坐力降低 20%'],['suppressor','消音器','减少枪声警戒范围'],['stock','稳定枪托','降低移动散布'],['mag','扩容弹匣','弹匣容量 +10']].map(([id,name,description]):ItemDef=>({id,name,description,tier:2,w:1,h:1,weight:.2,value:450,stack:1,kind:'attachment',icon:'attachment'})),
+  ...Object.entries(WEAPONS).map(([id,w]):ItemDef=>({id:`weapon-${id}`,name:w.name,tier:id==='sniper'?4:2,w:id==='pistol'?2:4,h:2,weight:w.weight,value:w.price,stack:1,kind:'weapon',icon:`weapon-${id}`,description:w.type})),
+  ...[['optic','全息瞄具','提升开镜精度'],['grip','垂直握把','后坐力降低 20%'],['suppressor','消音器','减少枪声警戒范围'],['stock','稳定枪托','降低移动散布'],['mag','扩容弹匣','弹匣容量 +10']].map(([id,name,description]):ItemDef=>({id,name,description,tier:2,w:1,h:1,weight:.2,value:450,stack:1,kind:'attachment',icon:id})),
   {id:'vest',name:'三级防弹衣',tier:2,w:3,h:3,weight:4,value:950,stack:1,kind:'armor',icon:'vest',description:'装备后提供 100 耐久'},
   {id:'helmet',name:'三级头盔',tier:2,w:2,h:2,weight:1.2,value:450,stack:1,kind:'armor',icon:'helmet',description:'装备后提供 65 耐久'},
 ]
@@ -48,8 +51,5 @@ export const EXITS = [
   {id:'west',name:'林间接应点',x:-107,z:5,seconds:8,kind:'random',label:'本局随机开放'},
 ]
 export const POWER = {x:68,z:25}
-export const CONTAINERS = ZONES.flatMap((z,i)=>[
-  {id:`${z.id}-0`,name:['医疗箱','弹药箱','工具箱','文件柜','电气箱','保险箱'][i],x:z.x-7,z:z.z+4,y:0,tier:Math.min(4,i===3||i===5?3:1),kind:i},
-  {id:`${z.id}-1`,name:['旅行箱','武器箱','工业货箱','电脑主机','检测仪柜','机密保险箱'][i],x:z.x+7,z:z.z-5,y:0,tier:i===5?4:2,kind:i},
-  {id:`${z.id}-2`,name:'储物柜',x:z.x-8,z:z.z-6,y:i===3?3.6:0,tier:i===3?4:1,kind:i},
-]).concat([{id:'start',name:'应急补给箱',x:-61,z:94,y:0,tier:1,kind:0},{id:'forest',name:'隐蔽货箱',x:-93,z:-50,y:0,tier:3,kind:2}])
+const zoneKinds:ContainerKind[][]=[['medical','suitcase','pocket'],['ammo','weapon','aviation'],['tool','field','premium'],['small-safe','computer','large-safe'],['server','computer','tool'],['large-safe','special','small-safe']]
+export const CONTAINERS = ZONES.flatMap((z,i)=>zoneKinds[i].map((kind,n)=>({id:z.id+'-'+n,name:LOOT_PROFILES[kind].name,x:z.x+(n===1?7:-7),z:z.z+(n===0?4:n===1?-5:-6),y:i===3&&n===2?3.6:0,tier:z.risk,kind}))).concat([{id:'start',name:'应急补给箱',x:-61,z:94,y:0,tier:1,kind:'field'},{id:'forest',name:'隐蔽货箱',x:-93,z:-50,y:0,tier:2,kind:'premium'}])
