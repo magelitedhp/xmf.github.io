@@ -8,6 +8,14 @@
 
 当前用户提供的 `roms/gba/星之卡比 - 镜之迷宫（汉化版）.gba`：16 MiB，AGB KIRBY AM / B8KJ / revision 1，SHA-256 `b3f8d9c1403a6124d537ebe65fb7f2f554c291701d36ae64629c72e1fd15fe16`。这是基于日版的汉化资源，未标记为未经修改的原版。
 
+用户提供的 `roms/gba/魔法元素（汉化版）.gba`：从 `GBA魔法元素 汉化版 [TGB].zip` 原样解出，4 MiB，ELEMIX! / AEKJ / revision 0，SHA-256 `868e18c4ff85d0d4b0256d83f6daf0d236301b407b0deb3dd1024f3ac722f4b9`。标注为 TGB 汉化版，未额外修改 ROM；封面为本机实际运行画面。游戏英文名称与编号见 [GBA 软件目录](https://tk-nz.game.coocan.jp/gamedatabase/software/DB_NTM3_GBA2003.html)，元素玩法参考 [汉化版演示介绍](https://www.bilibili.com/video/BV1dD4y1E7CH/)。
+
+用户提供的 `roms/gba/龙珠 - 大冒险（TGB汉化版 v2.172）.gba`：从 `0243.zip` 原样解出，16 MiB，DRAGONBALLAA / BDVJ / revision 0，SHA-256 `5657fa42a0243ae0c9e7d4d587fc979e5627bc4e0239ad4d52100c0267d14d14`。按原压缩包标注为 TGB 简体汉化版 v2.172，压缩包 CRC-32 `9de68e8a` 与 GBA 文件头校验通过，未额外修改 ROM。封面为第一关实机截图；游戏玩法参考 [GameSpot 介绍](https://www.gamespot.com/articles/dragon-ball-advance-adventure-announced/1100-6105438/)。
+
+用户提供的 `roms/gba/决斗！奥特曼英雄（Advance-010汉化版）.gba`：从 `0184.zip` 原样解出，8,587,488 字节，ULTRAMAN / BU6J / revision 0，SHA-256 `3c7d414d361036661f7ed14cd5f4538e167101cd5b38e49dea5ab884ae9e2d5c`。通过压缩包 CRC-32 `c8c87ea2` 和 GBA 文件头校验，非整数 MiB 大小按原包保留，没有裁剪；主菜单和角色选择为中文，封面来自实际中文主菜单。游戏名称、类型与编号可对照 [GameFAQs 资料](https://gamefaqs.gamespot.com/gba/919684-taiketsu-ultra-hero/data)。
+
+对照用户提供的 `0068.zip`（DD 汉化版），两份基于同一款《Taiketsu! Ultra Hero》，在已检查的启动、菜单、角色选择和单人战斗流程中未发现玩法或功能差异；DD 版角色名称为中文、主菜单仍有日文。按用户要求仅保留中文菜单更完整的 Advance-010 版，DD 卡带、元数据和封面不随项目发布。此比较不代表两份补丁的全部文本、隐藏内容和修复项完全一致。
+
 网页的“导入游戏”保存在 IndexedDB，不能直接写入项目源码目录。移除本机卡带保留进度；重新导入相同 ROM 即可继续。GBA / FC 以外的核心尚未接入。
 
 ## 封面和介绍
@@ -52,6 +60,12 @@ EmulatorJS 为 GPL-3.0，全文见 [LICENSE](vendor/emulatorjs-4.2.3/LICENSE)。
 `scripts/retro/smoke.mjs` 是生产构建的实际 Chrome 验收。启动 `npm run preview -- --host 127.0.0.1 --port 4173` 后运行 `node scripts/retro/smoke.mjs`，可通过 `RETRO_QA_URL` 和 `CHROME_PATH` 调整地址及 Chrome 路径。测试依赖位于 `.tmp-retro-packages/playwright/package`（`playwright-core@1.58.2` 的 npm tarball 解压内容）；不会成为网站运行时依赖。测试生成的存档、截图和报告只存入 `.tmp-retro-qa/`，不加入正式卡带库。
 
 FC 验证使用 `scripts/retro/nes-fixture.mjs` 生成的原创最小 NROM 程序，通过按键改变 RAM 计数与颜色，再验证导入后计数精确恢复。它仅为核心验收样本。卡比验证启动、选档、进入关卡、移动跳跃、即时状态导入导出与刷新续玩；未执行完整游戏通关。移动端为 Chrome 触屏仿真，尚未覆盖所有手机及 iOS Safari 真机。
+
+2026-12-07《魔法元素》验收：mGBA 启动、中文菜单与剧情、城镇移动及施法、默认策略下音频运行、进度导出字节一致、导入原场景、恢复导入前备份、返回列表与刷新续玩通过；网页全屏和 390px 详情布局检查通过。未执行完整游戏通关。
+
+2026-12-07《龙珠·大冒险》验收：mGBA 启动、中文菜单与建档、故事模式、第一关移动/跳跃/攻击、默认音频策略、即时状态与 512 字节卡带存档导出、导入原场景及导入前备份恢复、返回列表与刷新续玩通过；网页全屏和 390px 详情布局检查通过。未执行完整通关或双人通信测试。
+
+2026-12-07《决斗！奥特曼英雄》验收：Advance-010 版启动、进入单人对战、移动和拳脚输入、导出字节一致、导入恢复、导入前备份与刷新续玩通过。DD 版在对照期间通过相同基本流程，其存档导入 Advance-010 版被拒绝，当前运行状态未改变；按用户要求已从发布资源中移除。Advance-010 版默认音频、网页全屏和 390px 布局检查通过；未执行完整通关、全角色解锁或通信联机测试。
 
 2026-12-07 验证：生产构建通过，仓库 77 项测试通过；Chrome 验收覆盖 GBA / FC 运行与状态恢复、错误 ROM 拒绝、导入前备份、键盘绑定持久化、网页 / 系统全屏、并发写入冲突、844×390 横屏触屏输入及 390×844 竖屏布局。无页面运行错误，无外部网络请求；另以浏览器默认自动播放策略验证音频上下文正常运行。
 
