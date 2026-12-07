@@ -27,6 +27,11 @@
   font-size: 10px;
 }
 
+@media (max-width: 600px) {
+  .site-nav-links { gap: 6px; }
+  .site-nav-link sup { display: none; }
+}
+
 .nav-play {
   font-size: 12px;
 }

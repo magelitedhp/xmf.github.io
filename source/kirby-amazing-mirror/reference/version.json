@@ -1,0 +1,14 @@
+{
+  "status": "candidate-only",
+  "gameId": "kirby-amazing-mirror",
+  "title": "Kirby & The Amazing Mirror",
+  "region": "USA",
+  "gameCode": "B8KE",
+  "expectedSha1": "274b102b6d940f46861a92b4e65f89a51815c12c",
+  "expectedSha1Source": "https://github.com/jiangzhengwenjz/katam/blob/master/INSTALL.md",
+  "sampleSha256": null,
+  "referenceTickRate": null,
+  "referenceRecording": null,
+  "assetUsageRecord": null,
+  "notes": "候选版本来自上游构建要求。尚未取得样本，未完成版本锁定或原版实测。"
+}

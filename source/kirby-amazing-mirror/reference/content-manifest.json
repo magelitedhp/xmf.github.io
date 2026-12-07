@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "inventoryComplete": false,
+  "inventoryEvidence": [],
+  "gamepad": "deferred-by-user",
+  "areas": [
+    "rainbow-route", "moonlight-mansion", "cabbage-cavern", "mustard-mountain",
+    "carrot-castle", "olive-ocean", "peppermint-palace", "radish-ruins", "candy-constellation"
+  ],
+  "abilities": [
+    "beam", "bomb", "burning", "cook", "crash", "cupid", "cutter", "fighter", "fire",
+    "hammer", "ice", "laser", "magic", "master", "mini", "missile", "parasol", "sleep",
+    "smash", "spark", "stone", "sword", "throw", "tornado", "ufo", "wheel"
+  ],
+  "rooms": null,
+  "moves": null,
+  "enemies": null,
+  "bossPhases": null,
+  "collectibles": null,
+  "assets": null,
+  "modes": ["main", "speed-eaters", "crackity-hack", "kirby-wave-ride", "boss-endurance"],
+  "notes": "仅范围索引，不能作为全量内容的已冻结分母；null 表示尚未取得，不能改为空数组冒充没有该类内容。"
+}

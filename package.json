@@ -1,15 +1,17 @@
 {
   "name": "yumo",
   "private": true,
-  "version": "0.1.10",
+  "version": "0.1.11",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
     "build:pages": "npm run build && node scripts/sync-pages.mjs",
     "preview": "vite preview",
-    "game:mario": "tsc -p games-src/super-mario && node games-src/super-mario/build.mjs",
-    "game:mario:watch": "node games-src/super-mario/build.mjs --watch"
+    "game:retro:vendor": "node scripts/retro/setup-vendor.mjs",
+    "game:retro:test": "node --test tests/retro-*.test.mjs",
+    "game:kirby:test": "node --test tests/kirby-*.test.mjs",
+    "game:kirby:validate": "node scripts/kirby/validate-content.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

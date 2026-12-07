@@ -1,0 +1,38 @@
+{
+  "checkedOn": "2026-12-07",
+  "method": "GitHub connector read of repository README, INSTALL and file inventory; no game execution",
+  "sources": [
+    {
+      "id": "katam",
+      "url": "https://github.com/jiangzhengwenjz/katam",
+      "treeSha": "e467fbea1b08b9c1db7b51a64b26b248b2bb26a6",
+      "readmeBlobSha": "30fe3308a593f5fbb00275c45465d785a091c312",
+      "evidence": "https://github.com/jiangzhengwenjz/katam/blob/master/INSTALL.md",
+      "role": "原版反编译与静态数据参考",
+      "requiresOriginalRom": true,
+      "completeGameDataAvailable": false,
+      "limitations": ["构建要求 baserom.gba", "部分图像和地图 UI 数据可见，不等于完整运行资源", "未复制上游代码或素材至游戏发布目录"]
+    },
+    {
+      "id": "katam-port",
+      "url": "https://github.com/sh1ftmaker/katam-port",
+      "readmeBlobSha": "4b2fd3f429defea4e83613bc856d743d12c812c8",
+      "evidence": "https://github.com/sh1ftmaker/katam-port/blob/master/README.md",
+      "role": "原生 WebAssembly 移植候选，未选用",
+      "requiresOriginalRom": true,
+      "completeGameDataAvailable": false,
+      "limitations": ["作者报告传送星流程停住", "作者报告浏览器高刷新率加速", "作者报告部分音频缺失", "多人大厅未打通", "未经本项目实机验证"]
+    },
+    {
+      "id": "kirby-amazing-mirror-recomp",
+      "url": "https://github.com/Felipe-Gomes-Amorim/kirby-amazing-mirror-recomp",
+      "readmeBlobSha": "ac094b56474a55d721f78f45b247aa885ce85ddd",
+      "evidence": "https://github.com/Felipe-Gomes-Amorim/kirby-amazing-mirror-recomp/blob/main/README.md",
+      "role": "桌面静态重编译候选，未选用",
+      "requiresOriginalRom": true,
+      "completeGameDataAvailable": false,
+      "limitations": ["需要原版 USA ROM", "桌面运行器，不能直接嵌入纯前端站点", "作者测试集中于第一片区域", "未复制或运行此项目"]
+    }
+  ],
+  "result": "找到源码与部分参考资源，但这些经核实的来源均不提供无需原版样本即可使用的完整游戏资源。无法据此宣称主线、全地图和原版精灵已接入。"
+}

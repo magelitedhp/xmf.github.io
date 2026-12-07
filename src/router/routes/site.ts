@@ -62,6 +62,19 @@ export const siteRoutes: RouteRecordRaw[] = [
         meta: { title: '游戏厅 · Yumo', module: 'games' },
       },
       {
+        path: 'consoles',
+        name: 'console-library',
+        component: () => import('../../modules/game/ConsoleIndexPage.vue'),
+        meta: { title: '经典主机 · Yumo', module: 'games' },
+      },
+      {
+        path: 'consoles/:id',
+        name: 'console-play',
+        component: () => import('../../modules/game/ConsoleDetailPage.vue'),
+        meta: { title: '经典主机游戏 · Yumo', module: 'games' },
+      },
+      { path: 'games/retro-console', redirect: '/consoles' },
+      {
         path: 'games/:slug',
         name: 'game-play',
         component: () => import('../../modules/game/GameDetailPage.vue'),

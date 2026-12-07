@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { defaultReadCatalog } from './plugins/defaultReadCatalog'
+import { retroCatalog } from './plugins/retroCatalog'
 
 export default defineConfig({
-  plugins: [vue(), defaultReadCatalog()],
+  plugins: [vue(), defaultReadCatalog(), retroCatalog()],
   base: './',
   server: {
     proxy: {

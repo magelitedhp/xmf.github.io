@@ -30,4 +30,5 @@ export const siteNav: SiteNavItem[] = [
   { name: '工具', to: '/tools', description: '灵感工作台' },
   { name: '实验', to: '/effects', description: '流动的画布' },
   { name: '游戏厅', to: '/games', description: '认真玩耍' },
+  { name: '经典主机', to: '/consoles', description: 'GBA 与 FC 的经典冒险' },
 ]
